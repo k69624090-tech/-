@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kakeru Shinohara | AI Creator & Digital Project Builder</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+JP:wght@300;400;500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* =========================================
+           カラー設計 (案A: ダークベース × 青紫アクセント)
+        ========================================= */
+        :root {
+            --bg-base: #0B0F19;      /* 背景 */
+            --bg-card: #111827;      /* サブ背景・カード */
+            --text-main: #F3F4F6;    /* メイン文字 */
+            --text-sub: #9CA3AF;     /* サブ文字 */
+            --accent: #7C3AED;       /* アクセント（青紫） */
+            --accent-sub: #22D3EE;   /* 補助アクセント（水色） */
+            --border-color: rgba(255, 255, 255, 0.08); /* 薄い境界線 */
+        }
+
+        /* =========================================
+           ベース設定
+        ========================================= */
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', 'Noto Sans JP', sans-serif;
+            background-color: var(--bg-base);
+            color: var(--text-main);
+            line-height: 1.8;
+            overflow-x: hidden;
+            letter-spacing: 0.03em;
+        }
+
+        h1, h2, h3, h4 {
+            font-family: 'Inter', 'Noto Sans JP', sans-serif;
+            margin: 0;
+            font-weight: 700;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        /* 余白と最大幅の設定 */
+        section {
+            padding: 100px 20px;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        /* セクション見出し（英語を効かせる） */
+        .section-title {
+            font-size: 2.5rem;
+            margin-bottom: 40px;
+            letter-spacing: 2px;
+            text-align: center;
+            background: linear-gradient(to right, var(--text-main), var(--text-sub));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* アニメーション */
+        .fade-in-up {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+        .fade-in-up.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* =========================================
+           1. Hero (First View)
+        ========================================= */
+        .hero {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 0 20px;
+            position: relative;
+        }
+        .hero h1 {
+            font-size: 3.5rem;
+            margin-bottom: 10px;
+            letter-spacing: 2px;
+        }
+        .hero .job-title {
+            font-size: 1.2rem;
+            color: var(--accent-sub);
+            margin-bottom: 30px;
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+        .hero p {
+            color: var(--text-sub);
+            max-width: 700px;
+            font-size: 1.05rem;
+            margin-bottom: 40px;
+        }
+        
+        /* メインボタン */
+        .btn-main {
+            display: inline-block;
+            padding: 16px 40px;
+            background-color: var(--accent);
+            color: #fff;
+            border-radius: 999px; /* 完全な角丸 */
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(124, 58, 237, 0.3);
+        }
+        .btn-main:hover {
+            background-color: #6d28d9; /* 少し明るく */
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(124, 58, 237, 0.5);
+        }
+
+        /* =========================================
+           2. Mission & 3. About
+        ========================================= */
+        .text-center-block {
+            text-align: center;
+            max-width: 750px;
+            margin: 0 auto;
+        }
+        .text-center-block p {
+            color: var(--text-sub);
+            margin-bottom: 24px;
+        }
+        .highlight {
+            color: var(--text-main);
+            font-weight: 700;
+        }
+        .list-style-none {
+            list-style: none;
+            padding: 0;
+            color: var(--text-main);
+            display: inline-block;
+            text-align: left;
+            background: var(--bg-card);
+            padding: 24px 40px;
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+        }
+        .list-style-none li {
+            margin-bottom: 10px;
+        }
+
+        /* =========================================
+           4. Projects (カード型)
+        ========================================= */
+        .projects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+        }
+        .project-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 30px;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+        }
+        .project-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent-sub);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        .project-card h3 {
+            font-size: 1.4rem;
+            margin-bottom: 10px;
+            color: var(--text-main);
+        }
+        .project-card p {
+            color: var(--text-sub);
+            font-size: 0.95rem;
+            margin-bottom: 20px;
+            flex-grow: 1; /* ボタンを下に押しやる */
+        }
+        
+        /* カテゴリタグ */
+        .tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+        .tag {
+            background: rgba(255,255,255,0.05);
+            color: var(--accent-sub);
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            border: 1px solid rgba(34, 211, 238, 0.2);
+        }
+
+        /* SNSボタン（カード内） */
+        .card-links {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .btn-sub {
+            padding: 8px 16px;
+            background: transparent;
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            border-radius: 999px;
+            font-size: 0.85rem;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+        }
+        .btn-sub:hover {
+            background: rgba(255,255,255,0.1);
+            border-color: var(--text-main);
+        }
+        .btn-coming-soon {
+            padding: 8px 16px;
+            background: rgba(255,255,255,0.03);
+            color: var(--text-sub);
+            border: 1px dashed var(--border-color);
+            border-radius: 999px;
+            font-size: 0.85rem;
+            cursor: not-allowed;
+        }
+
+        /* =========================================
+           5. Strengths & 6. Skills
+        ========================================= */
+        .strengths-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            text-align: center;
+        }
+        .strength-item {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            padding: 24px;
+            border-radius: 16px;
+            font-weight: 600;
+        }
+
+        .skills-container {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+        .skill-category h3 {
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            color: var(--accent-sub);
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 10px;
+        }
+        .skill-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .skill-tags span {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }
+
+        /* =========================================
+           7. Gallery
+        ========================================= */
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+        .gallery-item {
+            height: 250px;
+            border-radius: 16px;
+            overflow: hidden;
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            position: relative;
+        }
+        /* 画像が入った時用の設定（今はプレースホルダー用） */
+        .gallery-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+        .gallery-item:hover img {
+            transform: scale(1.1);
+        }
+        /* 画像がない時の仮テキスト */
+        .gallery-placeholder-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: var(--text-sub);
+            font-weight: 600;
+            letter-spacing: 1px;
+            z-index: 1;
+        }
+
+        /* =========================================
+           8. Contact
+        ========================================= */
+        .contact-section {
+            text-align: center;
+            background: linear-gradient(135deg, var(--bg-card) 0%, #1e1b4b 100%);
+            padding: 80px 20px;
+            border-radius: 24px;
+            border: 1px solid rgba(124, 58, 237, 0.2);
+            margin-bottom: 50px;
+        }
+        .contact-section p {
+            color: var(--text-sub);
+            margin-bottom: 30px;
+        }
+        .contact-links {
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+        .contact-links a {
+            padding: 12px 30px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--border-color);
+            border-radius: 999px;
+            transition: all 0.3s ease;
+        }
+        .contact-links a:hover {
+            background: var(--text-main);
+            color: var(--bg-base);
+        }
+
+        /* スマホ対応 */
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 2.5rem; }
+            section { padding: 60px 20px; }
+            .section-title { font-size: 2rem; }
+            .hero p { font-size: 0.95rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="hero">
+        <div class="fade-in-up">
+            <h1>Kakeru Shinohara</h1>
+            <div class="job-title">AI Creator / Digital Project Builder</div>
+            <p>AI技術とインターネットを活用し、<br>個人の創作・発信・収益化の可能性を探求しています。<br>画像生成AI・動画生成AI・文章生成AIなどのツールを活用し、<br>複数のプロジェクトを通して<br>AI時代における新しい個人活動の形を実践・研究しています。</p>
+            <p style="margin-top: -20px;">AIを使ったコンテンツ制作、SNS運用、ビジネスの実験などを通じて、<br>個人でも価値を生み出せる仕組みを研究しています。</p>
+            <a href="#projects" class="btn-main">Projectsを見る</a>
+        </div>
+    </div>
+
+    <section id="mission" class="fade-in-up">
+        <h2 class="section-title">Mission</h2>
+        <div class="text-center-block">
+            <h3 style="font-size: 1.5rem; margin-bottom: 20px;">AIを使って、個人が価値を生み出せる時代をつくる</h3>
+            <p>AI技術の進化により、<br>個人でも創作・発信・ビジネス構築ができる時代が広がっています。</p>
+            <p>私はその可能性を、<br>ただ語るのではなく <span class="highlight">実際のプロジェクトとして実践し続けること</span> を大切にしています。</p>
+            <p>AIを使うこと自体が目的ではなく、<br><span class="highlight">AIを活用して「自分の表現」と「自分の活動」を作れる状態</span><br>を目指しています。</p>
+        </div>
+    </section>
+
+    <section id="about" class="fade-in-up">
+        <h2 class="section-title">About</h2>
+        <div class="text-center-block">
+            <p>AI技術とインターネットを活用した<br>デジタルコンテンツ制作・個人ビジネス・情報発信の研究と実践を行っています。</p>
+            <p>画像生成AI、動画生成AI、文章生成AIなどを活用しながら、<br><span class="highlight">「個人がゼロから価値を生み出す仕組み」</span>をテーマに<br>複数のプロジェクトを運営しています。</p>
+            
+            <p style="margin-top: 40px; margin-bottom: 10px;">私の活動の特徴は、</p>
+            <ul class="list-style-none">
+                <li>・実際にプロジェクトを立ち上げる</li>
+                <li>・データを取りながら分析する</li>
+                <li>・成功と失敗のプロセスを研究する</li>
+            </ul>
+            <p style="margin-top: 10px;">という <span class="highlight">実験型のアプローチ</span> です。</p>
+            
+            <p style="margin-top: 30px;">AI時代における個人の可能性を、<br>創作・発信・収益化の3つの視点から探りながら<br>プロジェクトとして積み上げています。</p>
+        </div>
+    </section>
+
+    <section id="projects" class="fade-in-up">
+        <h2 class="section-title">Projects</h2>
+        <div class="projects-grid">
+            
+            <div class="project-card">
+                <h3>まわループ。</h3>
+                <div class="tags">
+                    <span class="tag">AI Art</span><span class="tag">Visual</span><span class="tag">TikTok</span>
+                </div>
+                <p>AI生成アートを活用したクリエイティブプロジェクト。<br>ビジュアル制作や映像コンテンツを通して、AI時代の新しい表現を探っています。</p>
+                <div class="card-links">
+                    <a href="https://www.tiktok.com/@mawaloop.jp" target="_blank" class="btn-sub">▶ TikTokを見る</a>
+                </div>
+            </div>
+
+            <div class="project-card">
+                <h3>tukikage.art</h3>
+                <div class="tags">
+                    <span class="tag">Digital Art</span><span class="tag">TikTok</span>
+                </div>
+                <p>AI画像生成を活用したデジタルアートプロジェクト。<br>幻想的な世界観をテーマに作品制作を行っています。</p>
+                <div class="card-links">
+                    <a href="https://www.tiktok.com/@tsukikage.art" target="_blank" class="btn-sub">▶ TikTokを見る</a>
+                </div>
+            </div>
+
+            <div class="project-card">
+                <h3>AI副業研究所</h3>
+                <div class="tags">
+                    <span class="tag">Research</span><span class="tag">Business</span>
+                </div>
+                <p>AIを活用した副業や個人ビジネスの可能性を研究するプロジェクト。</p>
+                <div class="card-links">
+                    <span class="btn-coming-soon">▶ Coming Soon</span>
+                </div>
+            </div>
+
+            <div class="project-card">
+                <h3>note × X 収益化実践</h3>
+                <div class="tags">
+                    <span class="tag">note</span><span class="tag">X</span><span class="tag">Monetization</span>
+                </div>
+                <p>SNSとコンテンツ発信を組み合わせた長期型収益モデルを研究・実践するプロジェクト。</p>
+                <div class="card-links">
+                    <a href="https://note.com/fit_hosta1330" target="_blank" class="btn-sub">▶ noteを見る</a>
+                    <a href="https://x.com/kakechan_note" target="_blank" class="btn-sub">▶ Xを見る</a>
+                </div>
+            </div>
+
+            <div class="project-card">
+                <h3>メルカリ販売実践プロジェクト</h3>
+                <div class="tags">
+                    <span class="tag">Business</span><span class="tag">Mercari</span>
+                </div>
+                <p>不用品販売をテーマに、出品方法・価格設定・売れる条件などを実データをもとに分析しているプロジェクト。</p>
+                <div class="card-links">
+                    <a href="https://jp.mercari.com/user/profile/809675688" target="_blank" class="btn-sub">▶ メルカリを見る</a>
+                </div>
+            </div>
+
+            <div class="project-card">
+                <h3>デイリーチョイス</h3>
+                <div class="tags">
+                    <span class="tag">Instagram</span><span class="tag">Affiliate</span>
+                </div>
+                <p>Instagramを活用した商品紹介・情報発信プロジェクト。</p>
+                <div class="card-links">
+                    <a href="https://www.instagram.com/choisudeiri/" target="_blank" class="btn-sub">▶ Instagramを見る</a>
+                </div>
+            </div>
+
+            <div class="project-card">
+                <h3>ポイカツ収益化計画</h3>
+                <div class="tags">
+                    <span class="tag">X</span><span class="tag">Research</span>
+                </div>
+                <p>ポイ活を収益導線として捉え、継続・効率化・情報整理の観点から研究しているプロジェクト。</p>
+                <div class="card-links">
+                    <a href="https://x.com/reo_poipoti" target="_blank" class="btn-sub">▶ Xを見る</a>
+                </div>
+            </div>
+
+            <div class="project-card">
+                <h3>AIマスター</h3>
+                <div class="tags">
+                    <span class="tag">X</span><span class="tag">AI Tool</span>
+                </div>
+                <p>AI活用の情報発信と収益化の可能性を研究するプロジェクト。</p>
+                <div class="card-links">
+                    <a href="https://x.com/aimasuta631" target="_blank" class="btn-sub">▶ Xを見る</a>
+                </div>
+            </div>
+
+            <div class="project-card">
+                <h3>レンAI × ポイカツ最適化ナビ</h3>
+                <div class="tags">
+                    <span class="tag">X</span><span class="tag">AI Tool</span>
+                </div>
+                <p>AIを使ってポイ活情報を整理し、初心者でも分かりやすく活用できる形を目指すプロジェクト。</p>
+                <div class="card-links">
+                    <a href="https://x.com/ai_poikatsu_opt" target="_blank" class="btn-sub">▶ Xを見る</a>
+                </div>
+            </div>
+
+            <div class="project-card">
+                <h3>AI初心者「60代主婦が始めました」</h3>
+                <div class="tags">
+                    <span class="tag">note</span><span class="tag">Beginner</span>
+                </div>
+                <p>AI初心者向けに、AIの使い方や可能性をわかりやすく伝えるプロジェクト。</p>
+                <div class="card-links">
+                    <a href="https://note.com/loyal_cosmos5598" target="_blank" class="btn-sub">▶ noteを見る</a>
+                </div>
+            </div>
+
+            <div class="project-card">
+                <h3>TikTok AI初心者向け発信</h3>
+                <div class="tags">
+                    <span class="tag">TikTok</span><span class="tag">Short Video</span>
+                </div>
+                <p>AI初心者向けにショート動画でAI活用を伝えるプロジェクト。</p>
+                <div class="card-links">
+                    <span class="btn-coming-soon">▶ Coming Soon</span>
+                </div>
+            </div>
+
+            <div class="project-card">
+                <h3>note運用 / 情報発信</h3>
+                <div class="tags">
+                    <span class="tag">note</span><span class="tag">Writing</span>
+                </div>
+                <p>実践や実体験をもとに、情報を記事として蓄積・発信するプロジェクト。</p>
+                <div class="card-links">
+                    <span class="btn-coming-soon">▶ Coming Soon</span>
+                </div>
+            </div>
+
+            <div class="project-card">
+                <h3>AI活用の仕組み化</h3>
+                <div class="tags">
+                    <span class="tag">System</span><span class="tag">AI Tool</span>
+                </div>
+                <p>AIを使った情報整理・文章制作・学習効率化など、日々の活動を支える仕組みづくりの研究。</p>
+                <div class="card-links">
+                    <span class="btn-coming-soon">▶ Coming Soon</span>
+                </div>
+            </div>
+
+            <div class="project-card">
+                <h3>エルマート関連発信</h3>
+                <div class="tags">
+                    <span class="tag">Video</span><span class="tag">SNS</span>
+                </div>
+                <p>商品紹介や情報発信におけるAI動画・SNS活用の実験プロジェクト。</p>
+                <div class="card-links">
+                    <span class="btn-coming-soon">▶ Coming Soon</span>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <section id="strengths" class="fade-in-up">
+        <h2 class="section-title">Strengths</h2>
+        <div class="strengths-grid">
+            <div class="strength-item">実験型で動けること</div>
+            <div class="strength-item">複数領域を横断して<br>活動できること</div>
+            <div class="strength-item">初心者視点で<br>情報整理できること</div>
+            <div class="strength-item">継続してプロジェクトを<br>積み上げられること</div>
+        </div>
+    </section>
+
+    <section id="skills" class="fade-in-up">
+        <h2 class="section-title">Skills</h2>
+        <div class="skills-container">
+            <div class="skill-category">
+                <h3>AI / Creative</h3>
+                <div class="skill-tags">
+                    <span>画像生成AI</span><span>動画生成AI</span><span>文章生成AI</span><span>AIプロンプト設計</span><span>AIコンテンツ企画</span>
+                </div>
+            </div>
+            <div class="skill-category">
+                <h3>Content / Media</h3>
+                <div class="skill-tags">
+                    <span>SNS運用</span><span>note記事制作</span><span>ショート動画企画</span><span>情報発信設計</span>
+                </div>
+            </div>
+            <div class="skill-category">
+                <h3>Project / Research</h3>
+                <div class="skill-tags">
+                    <span>実験プロジェクト設計</span><span>デジタル導線構築</span><span>個人収益モデル研究</span><span>情報整理 / コンテンツ構造化</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="gallery" class="fade-in-up">
+        <h2 class="section-title">Gallery</h2>
+        <div class="gallery-grid">
+            <div class="gallery-item">
+    <img src="AI Concept Art.png" alt="AI Concept Art">
+                </div>
+            <div class="gallery-item">
+                <span class="gallery-placeholder-text">Digital Visuals</span>
+                </div>
+            <div class="gallery-item">
+                <span class="gallery-placeholder-text">Short Video</span>
+                </div>
+            <div class="gallery-item">
+                <span class="gallery-placeholder-text">Social Contents</span>
+                </div>
+        </div>
+    </section>
+
+    <section id="vision" class="fade-in-up">
+        <h2 class="section-title">Vision</h2>
+        <div class="text-center-block">
+            <p>AIは、特別な人だけのものではなく、<br>個人が自分の可能性を広げるための強力な道具だと考えています。</p>
+            <p>今後はAIを活用した創作・発信・収益化の実践を深めながら、<br>個人でも挑戦できる形に整理し、<br>より多くの人に届く形で発信していきたいと考えています。</p>
+            <p><span class="highlight">創作と実用の両方を大切にしながら、<br>AI時代の新しい個人活動の形を<br>自分自身のプロジェクトとして積み上げていきます。</span></p>
+        </div>
+    </section>
+
+    <section id="contact" class="fade-in-up">
+        <div class="contact-section">
+            <h2 style="font-size: 2.5rem; margin-bottom: 20px;">Contact</h2>
+            <p>活動やプロジェクトに関するお問い合わせは<br>以下のSNSよりお願いいたします。</p>
+            <div class="contact-links">
+                <a href="https://x.com/kakechan_note" target="_blank">X (Twitter)</a>
+                <a href="https://note.com/fit_hosta1330" target="_blank">note</a>
+                <a href="https://www.tiktok.com/@mawaloop.jp" target="_blank">TikTok</a>
+                <a href="https://www.instagram.com/choisudeiri/" target="_blank">Instagram</a>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('show');
+                }
+            });
+        }, { threshold: 0.1 });
+
+        document.querySelectorAll('.fade-in-up').forEach((el) => {
+            observer.observe(el);
+        });
+    </script>
+</body>
+</html>
