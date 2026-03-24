@@ -1,0 +1,1243 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>書類インベントリ | 在庫管理</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+JP:wght@300;400;500;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-base: #0B0F19;
+            --bg-card: #111827;
+            --bg-card-hover: #1a2235;
+            --text-main: #F3F4F6;
+            --text-sub: #9CA3AF;
+            --accent: #7C3AED;
+            --accent-hover: #6D28D9;
+            --accent-sub: #22D3EE;
+            --border-color: rgba(255, 255, 255, 0.08);
+            --success: #22C55E;
+            --warning: #F59E0B;
+            --danger: #EF4444;
+            --danger-hover: #DC2626;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Inter', 'Noto Sans JP', sans-serif;
+            background: var(--bg-base);
+            color: var(--text-main);
+            min-height: 100vh;
+            min-height: 100dvh;
+            overflow-x: hidden;
+        }
+
+        /* ====== Header ====== */
+        #app-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 56px;
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            padding: 0 16px;
+        }
+
+        #app-header h1 {
+            font-size: 18px;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--accent), var(--accent-sub));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* ====== Main Content ====== */
+        #app-content {
+            padding-top: 56px;
+            padding-bottom: 72px;
+            min-height: 100vh;
+            min-height: 100dvh;
+        }
+
+        .view {
+            display: none;
+            padding: 16px;
+            animation: fadeIn 0.2s ease;
+        }
+
+        .view.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ====== Bottom Nav ====== */
+        #bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 64px;
+            background: var(--bg-card);
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            z-index: 100;
+            padding-bottom: env(safe-area-inset-bottom, 0);
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            padding: 8px 16px;
+            border: none;
+            background: none;
+            color: var(--text-sub);
+            font-size: 11px;
+            font-family: inherit;
+            cursor: pointer;
+            transition: color 0.2s;
+            touch-action: manipulation;
+            min-width: 64px;
+        }
+
+        .nav-item.active {
+            color: var(--accent);
+        }
+
+        .nav-icon {
+            font-size: 22px;
+            line-height: 1;
+        }
+
+        /* ====== Search & Filter ====== */
+        .search-bar {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .search-bar input {
+            flex: 1;
+            padding: 10px 14px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            color: var(--text-main);
+            font-size: 16px;
+            font-family: inherit;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .search-bar input:focus {
+            border-color: var(--accent);
+        }
+
+        .search-bar input::placeholder {
+            color: var(--text-sub);
+        }
+
+        .search-bar select {
+            padding: 10px 12px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            color: var(--text-main);
+            font-size: 14px;
+            font-family: inherit;
+            outline: none;
+            cursor: pointer;
+            max-width: 120px;
+        }
+
+        .filter-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .filter-tab {
+            padding: 6px 14px;
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            background: none;
+            color: var(--text-sub);
+            font-size: 13px;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.2s;
+            touch-action: manipulation;
+        }
+
+        .filter-tab.active {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #fff;
+        }
+
+        /* ====== Stats Bar ====== */
+        .stats-bar {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .stat-card {
+            flex: 1;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 10px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--accent-sub);
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: var(--text-sub);
+            margin-top: 2px;
+        }
+
+        /* ====== Item Cards ====== */
+        .item-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .item-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 14px;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            transition: background 0.2s, opacity 0.2s;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+
+        .item-card:active {
+            background: var(--bg-card-hover);
+        }
+
+        .item-card.checked {
+            opacity: 0.55;
+        }
+
+        .item-card.checked .item-name {
+            text-decoration: line-through;
+        }
+
+        .item-checkbox {
+            width: 28px;
+            height: 28px;
+            min-width: 28px;
+            border: 2px solid var(--text-sub);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-top: 2px;
+            transition: all 0.2s;
+            font-size: 16px;
+        }
+
+        .item-card.checked .item-checkbox {
+            background: var(--success);
+            border-color: var(--success);
+            color: #fff;
+        }
+
+        .item-body {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .item-top-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 4px;
+        }
+
+        .item-name {
+            font-size: 15px;
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            flex: 1;
+        }
+
+        .item-quantity {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--accent-sub);
+            background: rgba(34, 211, 238, 0.12);
+            padding: 2px 8px;
+            border-radius: 6px;
+            white-space: nowrap;
+        }
+
+        .item-meta {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .item-category {
+            font-size: 11px;
+            padding: 2px 8px;
+            border-radius: 10px;
+            background: rgba(124, 58, 237, 0.15);
+            color: var(--accent);
+        }
+
+        .item-priority {
+            font-size: 11px;
+            padding: 2px 8px;
+            border-radius: 10px;
+        }
+
+        .priority-high {
+            background: rgba(239, 68, 68, 0.15);
+            color: var(--danger);
+        }
+
+        .priority-medium {
+            background: rgba(245, 158, 11, 0.15);
+            color: var(--warning);
+        }
+
+        .priority-low {
+            background: rgba(34, 197, 94, 0.15);
+            color: var(--success);
+        }
+
+        .item-memo {
+            font-size: 12px;
+            color: var(--text-sub);
+            margin-top: 4px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .item-actions {
+            display: flex;
+            gap: 6px;
+            margin-top: 8px;
+        }
+
+        .btn-sm {
+            padding: 5px 12px;
+            font-size: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background: none;
+            color: var(--text-sub);
+            font-family: inherit;
+            cursor: pointer;
+            touch-action: manipulation;
+            transition: all 0.2s;
+        }
+
+        .btn-sm:active {
+            background: var(--bg-card-hover);
+        }
+
+        .btn-sm.danger {
+            color: var(--danger);
+            border-color: rgba(239, 68, 68, 0.3);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 48px 16px;
+            color: var(--text-sub);
+        }
+
+        .empty-state .empty-icon {
+            font-size: 48px;
+            margin-bottom: 12px;
+        }
+
+        .empty-state p {
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        /* ====== Form ====== */
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-sub);
+            margin-bottom: 6px;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 14px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            color: var(--text-main);
+            font-size: 16px;
+            font-family: inherit;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            border-color: var(--accent);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .priority-selector {
+            display: flex;
+            gap: 8px;
+        }
+
+        .priority-btn {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            background: none;
+            color: var(--text-sub);
+            font-size: 13px;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.2s;
+            touch-action: manipulation;
+            text-align: center;
+        }
+
+        .priority-btn.selected {
+            border-color: var(--accent);
+            color: var(--text-main);
+            background: rgba(124, 58, 237, 0.12);
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 14px;
+            background: var(--accent);
+            border: none;
+            border-radius: 12px;
+            color: #fff;
+            font-size: 16px;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            transition: background 0.2s;
+            touch-action: manipulation;
+            margin-top: 8px;
+        }
+
+        .btn-primary:active {
+            background: var(--accent-hover);
+        }
+
+        .form-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        /* ====== Settings ====== */
+        .settings-section {
+            margin-bottom: 24px;
+        }
+
+        .settings-section h3 {
+            font-size: 15px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: var(--text-sub);
+        }
+
+        .category-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .category-chip {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            font-size: 13px;
+        }
+
+        .category-chip .remove-cat {
+            width: 18px;
+            height: 18px;
+            border: none;
+            background: rgba(239, 68, 68, 0.2);
+            color: var(--danger);
+            border-radius: 50%;
+            font-size: 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            touch-action: manipulation;
+        }
+
+        .add-category-row {
+            display: flex;
+            gap: 8px;
+        }
+
+        .add-category-row input {
+            flex: 1;
+            padding: 10px 14px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            color: var(--text-main);
+            font-size: 16px;
+            font-family: inherit;
+            outline: none;
+        }
+
+        .add-category-row button {
+            padding: 10px 16px;
+            background: var(--accent);
+            border: none;
+            border-radius: 10px;
+            color: #fff;
+            font-size: 14px;
+            font-family: inherit;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+
+        .settings-btn {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            background: var(--bg-card);
+            color: var(--text-main);
+            font-size: 14px;
+            font-family: inherit;
+            cursor: pointer;
+            touch-action: manipulation;
+            margin-bottom: 10px;
+            transition: background 0.2s;
+        }
+
+        .settings-btn:active {
+            background: var(--bg-card-hover);
+        }
+
+        .settings-btn.danger {
+            color: var(--danger);
+            border-color: rgba(239, 68, 68, 0.3);
+        }
+
+        /* ====== Modal ====== */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: 200;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-box {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 24px;
+            max-width: 320px;
+            width: 100%;
+            text-align: center;
+        }
+
+        .modal-box p {
+            font-size: 15px;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .modal-actions button {
+            flex: 1;
+            padding: 12px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            touch-action: manipulation;
+            border: none;
+        }
+
+        .modal-cancel {
+            background: var(--bg-base);
+            color: var(--text-sub);
+            border: 1px solid var(--border-color) !important;
+        }
+
+        .modal-confirm {
+            background: var(--danger);
+            color: #fff;
+        }
+
+        /* ====== Toast ====== */
+        #toast {
+            position: fixed;
+            bottom: 80px;
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-size: 14px;
+            z-index: 300;
+            opacity: 0;
+            transition: all 0.3s ease;
+            pointer-events: none;
+            white-space: nowrap;
+        }
+
+        #toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* ====== Responsive ====== */
+        @media (min-width: 768px) {
+            #app-content {
+                max-width: 600px;
+                margin: 0 auto;
+            }
+            .stats-bar {
+                gap: 16px;
+            }
+        }
+
+        @media (min-width: 1024px) {
+            #app-content {
+                max-width: 700px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header id="app-header">
+        <h1>書類インベントリ</h1>
+    </header>
+
+    <main id="app-content">
+        <!-- 一覧ビュー -->
+        <div id="view-list" class="view active">
+            <div class="search-bar">
+                <input type="text" id="search-input" placeholder="検索..." autocomplete="off">
+                <select id="filter-category">
+                    <option value="">全カテゴリ</option>
+                </select>
+            </div>
+            <div class="filter-tabs">
+                <button class="filter-tab active" data-filter="all">すべて</button>
+                <button class="filter-tab" data-filter="unchecked">未確認</button>
+                <button class="filter-tab" data-filter="checked">確認済み</button>
+            </div>
+            <div class="stats-bar">
+                <div class="stat-card">
+                    <div class="stat-value" id="stat-total">0</div>
+                    <div class="stat-label">合計</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="stat-checked">0</div>
+                    <div class="stat-label">確認済み</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="stat-unchecked">0</div>
+                    <div class="stat-label">未確認</div>
+                </div>
+            </div>
+            <div id="item-list" class="item-list"></div>
+        </div>
+
+        <!-- 追加/編集ビュー -->
+        <div id="view-add" class="view">
+            <div class="form-title" id="form-title">書類を追加</div>
+            <form id="item-form">
+                <div class="form-group">
+                    <label for="input-name">書類名 *</label>
+                    <input type="text" id="input-name" required placeholder="例: 賃貸契約書">
+                </div>
+                <div class="form-group">
+                    <label for="input-category">カテゴリ</label>
+                    <select id="input-category"></select>
+                </div>
+                <div class="form-group">
+                    <label for="input-quantity">数量</label>
+                    <input type="number" id="input-quantity" inputmode="numeric" min="0" value="1">
+                </div>
+                <div class="form-group">
+                    <label for="input-memo">メモ</label>
+                    <textarea id="input-memo" placeholder="備考があれば入力"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>重要度</label>
+                    <div class="priority-selector">
+                        <button type="button" class="priority-btn" data-priority="low">低</button>
+                        <button type="button" class="priority-btn selected" data-priority="medium">中</button>
+                        <button type="button" class="priority-btn" data-priority="high">高</button>
+                    </div>
+                </div>
+                <button type="submit" class="btn-primary" id="btn-save">保存</button>
+            </form>
+        </div>
+
+        <!-- 設定ビュー -->
+        <div id="view-settings" class="view">
+            <div class="form-title">設定</div>
+
+            <div class="settings-section">
+                <h3>カテゴリ管理</h3>
+                <div id="category-list" class="category-list"></div>
+                <div class="add-category-row">
+                    <input type="text" id="new-category-input" placeholder="新しいカテゴリ">
+                    <button id="btn-add-category">追加</button>
+                </div>
+            </div>
+
+            <div class="settings-section">
+                <h3>データ管理</h3>
+                <button class="settings-btn" id="btn-export">データをエクスポート (JSON)</button>
+                <button class="settings-btn" id="btn-import">データをインポート</button>
+                <input type="file" id="import-file" accept=".json" style="display:none">
+                <button class="settings-btn danger" id="btn-clear-all">全データを削除</button>
+            </div>
+        </div>
+    </main>
+
+    <nav id="bottom-nav">
+        <button class="nav-item active" data-view="view-list">
+            <span class="nav-icon">📋</span>
+            <span>一覧</span>
+        </button>
+        <button class="nav-item" data-view="view-add">
+            <span class="nav-icon">＋</span>
+            <span>追加</span>
+        </button>
+        <button class="nav-item" data-view="view-settings">
+            <span class="nav-icon">⚙</span>
+            <span>設定</span>
+        </button>
+    </nav>
+
+    <!-- 確認ダイアログ -->
+    <div class="modal-overlay" id="confirm-modal">
+        <div class="modal-box">
+            <p id="confirm-message">本当に削除しますか？</p>
+            <div class="modal-actions">
+                <button class="modal-cancel" id="confirm-cancel">キャンセル</button>
+                <button class="modal-confirm" id="confirm-ok">削除</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- トースト -->
+    <div id="toast"></div>
+
+    <script>
+    (function() {
+        'use strict';
+
+        // ====== Constants ======
+        const STORAGE_ITEMS = 'inventory_items';
+        const STORAGE_CATEGORIES = 'inventory_categories';
+        const DEFAULT_CATEGORIES = ['契約書', '請求書', '領収書', '証明書', '申請書', 'その他'];
+
+        // ====== State ======
+        let items = [];
+        let categories = [];
+        let currentFilter = 'all';
+        let searchQuery = '';
+        let categoryFilter = '';
+        let editingId = null;
+        let confirmCallback = null;
+        let searchTimeout = null;
+
+        // ====== Storage ======
+        function loadData() {
+            try {
+                const savedItems = localStorage.getItem(STORAGE_ITEMS);
+                items = savedItems ? JSON.parse(savedItems) : [];
+            } catch (e) {
+                items = [];
+            }
+            try {
+                const savedCats = localStorage.getItem(STORAGE_CATEGORIES);
+                categories = savedCats ? JSON.parse(savedCats) : [...DEFAULT_CATEGORIES];
+            } catch (e) {
+                categories = [...DEFAULT_CATEGORIES];
+            }
+        }
+
+        function saveItems() {
+            localStorage.setItem(STORAGE_ITEMS, JSON.stringify(items));
+        }
+
+        function saveCategories() {
+            localStorage.setItem(STORAGE_CATEGORIES, JSON.stringify(categories));
+        }
+
+        // ====== ID Generation ======
+        function genId() {
+            if (typeof crypto !== 'undefined' && crypto.randomUUID) {
+                return crypto.randomUUID();
+            }
+            return Date.now().toString(36) + Math.random().toString(36).slice(2, 9);
+        }
+
+        // ====== Navigation ======
+        const navItems = document.querySelectorAll('.nav-item');
+        const views = document.querySelectorAll('.view');
+
+        function switchView(viewId) {
+            views.forEach(v => v.classList.remove('active'));
+            navItems.forEach(n => n.classList.remove('active'));
+            document.getElementById(viewId).classList.add('active');
+            document.querySelector(`[data-view="${viewId}"]`).classList.add('active');
+
+            if (viewId === 'view-list') {
+                renderList();
+            } else if (viewId === 'view-add') {
+                if (!editingId) resetForm();
+                populateCategorySelect();
+            } else if (viewId === 'view-settings') {
+                renderCategories();
+            }
+        }
+
+        navItems.forEach(btn => {
+            btn.addEventListener('click', () => {
+                editingId = null;
+                switchView(btn.dataset.view);
+            });
+        });
+
+        // ====== List Rendering ======
+        function getFilteredItems() {
+            return items.filter(item => {
+                if (currentFilter === 'checked' && !item.checked) return false;
+                if (currentFilter === 'unchecked' && item.checked) return false;
+                if (categoryFilter && item.category !== categoryFilter) return false;
+                if (searchQuery) {
+                    const q = searchQuery.toLowerCase();
+                    return item.name.toLowerCase().includes(q) ||
+                           (item.category && item.category.toLowerCase().includes(q)) ||
+                           (item.memo && item.memo.toLowerCase().includes(q));
+                }
+                return true;
+            });
+        }
+
+        function renderList() {
+            const filtered = getFilteredItems();
+
+            // Stats
+            const totalCount = items.length;
+            const checkedCount = items.filter(i => i.checked).length;
+            document.getElementById('stat-total').textContent = totalCount;
+            document.getElementById('stat-checked').textContent = checkedCount;
+            document.getElementById('stat-unchecked').textContent = totalCount - checkedCount;
+
+            // Category filter dropdown
+            const catSelect = document.getElementById('filter-category');
+            const prevCat = catSelect.value;
+            catSelect.innerHTML = '<option value="">全カテゴリ</option>';
+            categories.forEach(c => {
+                catSelect.innerHTML += `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`;
+            });
+            catSelect.value = prevCat;
+
+            // Items
+            const listEl = document.getElementById('item-list');
+            if (filtered.length === 0) {
+                listEl.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">📄</div>
+                        <p>${items.length === 0 ? '書類がまだ登録されていません。<br>「＋ 追加」から登録しましょう。' : '条件に一致する書類がありません。'}</p>
+                    </div>`;
+                return;
+            }
+
+            listEl.innerHTML = filtered.map(item => {
+                const priorityClass = `priority-${item.priority || 'medium'}`;
+                const priorityLabel = { low: '低', medium: '中', high: '高' }[item.priority || 'medium'];
+                return `
+                <div class="item-card ${item.checked ? 'checked' : ''}" data-id="${item.id}">
+                    <div class="item-checkbox" data-action="toggle" data-id="${item.id}">
+                        ${item.checked ? '✓' : ''}
+                    </div>
+                    <div class="item-body">
+                        <div class="item-top-row">
+                            <div class="item-name">${escapeHtml(item.name)}</div>
+                            <div class="item-quantity">×${item.quantity || 1}</div>
+                        </div>
+                        <div class="item-meta">
+                            ${item.category ? `<span class="item-category">${escapeHtml(item.category)}</span>` : ''}
+                            <span class="item-priority ${priorityClass}">${priorityLabel}</span>
+                        </div>
+                        ${item.memo ? `<div class="item-memo">${escapeHtml(item.memo)}</div>` : ''}
+                        <div class="item-actions">
+                            <button class="btn-sm" data-action="edit" data-id="${item.id}">編集</button>
+                            <button class="btn-sm danger" data-action="delete" data-id="${item.id}">削除</button>
+                        </div>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        // ====== List Event Delegation ======
+        document.getElementById('item-list').addEventListener('click', (e) => {
+            const target = e.target.closest('[data-action]');
+            if (!target) return;
+            const action = target.dataset.action;
+            const id = target.dataset.id;
+
+            if (action === 'toggle') {
+                toggleCheck(id);
+            } else if (action === 'edit') {
+                startEdit(id);
+            } else if (action === 'delete') {
+                showConfirm('この書類を削除しますか？', () => deleteItem(id));
+            }
+        });
+
+        // ====== Search & Filter ======
+        document.getElementById('search-input').addEventListener('input', (e) => {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(() => {
+                searchQuery = e.target.value.trim();
+                renderList();
+            }, 300);
+        });
+
+        document.getElementById('filter-category').addEventListener('change', (e) => {
+            categoryFilter = e.target.value;
+            renderList();
+        });
+
+        document.querySelectorAll('.filter-tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                currentFilter = tab.dataset.filter;
+                renderList();
+            });
+        });
+
+        // ====== CRUD ======
+        function toggleCheck(id) {
+            const item = items.find(i => i.id === id);
+            if (item) {
+                item.checked = !item.checked;
+                item.updatedAt = new Date().toISOString();
+                saveItems();
+                renderList();
+            }
+        }
+
+        function deleteItem(id) {
+            items = items.filter(i => i.id !== id);
+            saveItems();
+            renderList();
+            showToast('削除しました');
+        }
+
+        function startEdit(id) {
+            const item = items.find(i => i.id === id);
+            if (!item) return;
+            editingId = id;
+            document.getElementById('form-title').textContent = '書類を編集';
+            document.getElementById('btn-save').textContent = '更新';
+            document.getElementById('input-name').value = item.name;
+            document.getElementById('input-quantity').value = item.quantity || 1;
+            document.getElementById('input-memo').value = item.memo || '';
+            populateCategorySelect();
+            document.getElementById('input-category').value = item.category || '';
+            document.querySelectorAll('.priority-btn').forEach(btn => {
+                btn.classList.toggle('selected', btn.dataset.priority === (item.priority || 'medium'));
+            });
+            switchView('view-add');
+        }
+
+        function resetForm() {
+            editingId = null;
+            document.getElementById('form-title').textContent = '書類を追加';
+            document.getElementById('btn-save').textContent = '保存';
+            document.getElementById('item-form').reset();
+            document.getElementById('input-quantity').value = 1;
+            document.querySelectorAll('.priority-btn').forEach(btn => {
+                btn.classList.toggle('selected', btn.dataset.priority === 'medium');
+            });
+        }
+
+        function populateCategorySelect() {
+            const sel = document.getElementById('input-category');
+            sel.innerHTML = '<option value="">選択してください</option>';
+            categories.forEach(c => {
+                sel.innerHTML += `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`;
+            });
+        }
+
+        // ====== Form ======
+        document.getElementById('item-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = document.getElementById('input-name').value.trim();
+            if (!name) return;
+
+            const selectedPriority = document.querySelector('.priority-btn.selected');
+            const priority = selectedPriority ? selectedPriority.dataset.priority : 'medium';
+
+            const now = new Date().toISOString();
+
+            if (editingId) {
+                const item = items.find(i => i.id === editingId);
+                if (item) {
+                    item.name = name;
+                    item.category = document.getElementById('input-category').value;
+                    item.quantity = parseInt(document.getElementById('input-quantity').value) || 1;
+                    item.memo = document.getElementById('input-memo').value.trim();
+                    item.priority = priority;
+                    item.updatedAt = now;
+                }
+                showToast('更新しました');
+            } else {
+                items.unshift({
+                    id: genId(),
+                    name: name,
+                    category: document.getElementById('input-category').value,
+                    quantity: parseInt(document.getElementById('input-quantity').value) || 1,
+                    memo: document.getElementById('input-memo').value.trim(),
+                    priority: priority,
+                    checked: false,
+                    createdAt: now,
+                    updatedAt: now
+                });
+                showToast('追加しました');
+            }
+
+            saveItems();
+            editingId = null;
+            switchView('view-list');
+        });
+
+        // Priority selector
+        document.querySelectorAll('.priority-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.priority-btn').forEach(b => b.classList.remove('selected'));
+                btn.classList.add('selected');
+            });
+        });
+
+        // ====== Settings ======
+        function renderCategories() {
+            const listEl = document.getElementById('category-list');
+            listEl.innerHTML = categories.map(c => `
+                <div class="category-chip">
+                    <span>${escapeHtml(c)}</span>
+                    <button class="remove-cat" data-cat="${escapeHtml(c)}">×</button>
+                </div>
+            `).join('');
+        }
+
+        document.getElementById('category-list').addEventListener('click', (e) => {
+            const btn = e.target.closest('.remove-cat');
+            if (!btn) return;
+            const cat = btn.dataset.cat;
+            showConfirm(`「${cat}」カテゴリを削除しますか？`, () => {
+                categories = categories.filter(c => c !== cat);
+                saveCategories();
+                renderCategories();
+                showToast('カテゴリを削除しました');
+            });
+        });
+
+        document.getElementById('btn-add-category').addEventListener('click', () => {
+            const input = document.getElementById('new-category-input');
+            const val = input.value.trim();
+            if (!val) return;
+            if (categories.includes(val)) {
+                showToast('このカテゴリは既に存在します');
+                return;
+            }
+            categories.push(val);
+            saveCategories();
+            input.value = '';
+            renderCategories();
+            showToast('カテゴリを追加しました');
+        });
+
+        // Export
+        document.getElementById('btn-export').addEventListener('click', () => {
+            const data = { items, categories };
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `inventory_${new Date().toISOString().slice(0, 10)}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('エクスポートしました');
+        });
+
+        // Import
+        document.getElementById('btn-import').addEventListener('click', () => {
+            document.getElementById('import-file').click();
+        });
+
+        document.getElementById('import-file').addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                try {
+                    const data = JSON.parse(ev.target.result);
+                    if (data.items && Array.isArray(data.items)) {
+                        items = data.items;
+                        saveItems();
+                    }
+                    if (data.categories && Array.isArray(data.categories)) {
+                        categories = data.categories;
+                        saveCategories();
+                    }
+                    renderList();
+                    renderCategories();
+                    showToast('インポートしました');
+                } catch (err) {
+                    showToast('ファイルの読み込みに失敗しました');
+                }
+            };
+            reader.readAsText(file);
+            e.target.value = '';
+        });
+
+        // Clear all
+        document.getElementById('btn-clear-all').addEventListener('click', () => {
+            showConfirm('全てのデータを削除しますか？\nこの操作は元に戻せません。', () => {
+                items = [];
+                categories = [...DEFAULT_CATEGORIES];
+                saveItems();
+                saveCategories();
+                renderList();
+                renderCategories();
+                showToast('全データを削除しました');
+            });
+        });
+
+        // ====== Confirm Dialog ======
+        function showConfirm(message, callback) {
+            document.getElementById('confirm-message').textContent = message;
+            document.getElementById('confirm-modal').classList.add('active');
+            confirmCallback = callback;
+        }
+
+        document.getElementById('confirm-cancel').addEventListener('click', () => {
+            document.getElementById('confirm-modal').classList.remove('active');
+            confirmCallback = null;
+        });
+
+        document.getElementById('confirm-ok').addEventListener('click', () => {
+            document.getElementById('confirm-modal').classList.remove('active');
+            if (confirmCallback) confirmCallback();
+            confirmCallback = null;
+        });
+
+        // ====== Toast ======
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2000);
+        }
+
+        // ====== Utility ======
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        // ====== Init ======
+        loadData();
+        renderList();
+        populateCategorySelect();
+
+    })();
+    </script>
+</body>
+</html>
